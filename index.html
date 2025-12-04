@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>槌別ガチャポイント計算機</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding: 20px; max-width:640px; }
+  label { display:block; margin:10px 0 4px; }
+  input[type=number] { width:120px; padding:6px; }
+  .row { display:flex; gap:12px; align-items:center; }
+  .big { font-size:1.25rem; font-weight:600; margin-top:10px; }
+  #result { margin-top:12px; padding:12px; background:#f5f7fb; border-radius:6px; }
+  button { margin-top:12px; padding:8px 12px; }
+</style>
+</head>
+<body>
+  <h2>槌別ガチャポイント計算機</h2>
+  <p>各槌の本数を入力すると、合計ガチャポイントを計算します。</p>
+
+  <label>木槌（1pt）</label>
+  <input id="wood" type="number" min="0" placeholder="0">
+
+  <label>鉄槌（10pt）</label>
+  <input id="iron" type="number" min="0" placeholder="0">
+
+  <label>鋼槌（20pt）</label>
+  <input id="steel" type="number" min="0" placeholder="0">
+
+  <label>銀槌（50pt）</label>
+  <input id="silver" type="number" min="0" placeholder="0">
+
+  <label>目標ポイント（任意）</label>
+  <input id="target" type="number" min="0" placeholder="例: 32000">
+
+  <div class="row">
+    <button id="calc">計算する</button>
+    <button id="reset">リセット</button>
+  </div>
+
+  <div id="result" aria-live="polite">
+    <div>合計ポイント: <span id="total">0</span></div>
+    <div>内訳 — 木: <span id="wval">0</span> 、鉄: <span id="ival">0</span> 、鋼: <span id="sval">0</span> 、銀: <span id="gval">0</span></div>
+    <div id="remaining" style="margin-top:8px;"></div>
+  </div>
+
+<script>
+const el = id => document.getElementById(id);
+
+function toNonNegInt(v){
+  if (v === "" || v === null) return 0;
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? n : (n === 0 ? 0 : Math.max(0, n));
+}
+
+function compute(){
+  const wood = toNonNegInt(el('wood').value);
+  const iron = toNonNegInt(el('iron').value);
+  const steel = toNonNegInt(el('steel').value);
+  const silver = toNonNegInt(el('silver').value);
+  const target = el('target').value === "" ? null : toNonNegInt(el('target').value);
+
+  const wPts = wood * 1;
+  const iPts = iron * 10;
+  const sPts = steel * 20;
+  const gPts = silver * 50;
+
+  const total = wPts + iPts + sPts + gPts;
+
+  el('total').textContent = total.toLocaleString();
+  el('wval').textContent = wPts.toLocaleString();
+  el('ival').textContent = iPts.toLocaleString();
+  el('sval').textContent = sPts.toLocaleString();
+  el('gval').textContent = gPts.toLocaleString();
+
+  if (target !== null) {
+    const remaining = target - total;
+    if (remaining > 0) {
+      el('remaining').textContent = `目標まで: あと ${remaining.toLocaleString()} ポイント`;
+      el('remaining').style.color = '#c33';
+    } else {
+      el('remaining').textContent = `目標達成済み（超過 ${Math.abs(remaining).toLocaleString()} ポイント）`;
+      el('remaining').style.color = '#2a7';
+    }
+  } else {
+    el('remaining').textContent = '';
+  }
+}
+
+// ボタン操作とリアルタイム更新
+el('calc').addEventListener('click', compute);
+el('reset').addEventListener('click', () => {
+  ['wood','iron','steel','silver','target'].forEach(id => el(id).value = '');
+  compute();
+});
+// 変更時に自動更新
+['wood','iron','steel','silver','target'].forEach(id =>
+  el(id).addEventListener('input', compute)
+);
+
+// 初期計算
+compute();
+</script>
+</body>
+</html>
